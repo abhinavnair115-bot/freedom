@@ -6,6 +6,9 @@ on:
     tags: [ "v*" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,14 +23,27 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.8"
-      - name: Run unit tests
-        run: gradle testDebugUnitTest --no-daemon
-      - name: Build Debug & Release APKs
-        run: gradle assembleDebug assembleRelease --no-daemon
+      - name: Run unit tests and Android Lint
+        run: gradle testDebugUnitTest lintDebug --no-daemon
+      - name: Build Release APK
+        run: gradle assembleRelease --no-daemon
+      - name: Rename Release APK
+        run: |
+          VER="${GITHUB_REF_NAME}"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            cp app/build/outputs/apk/release/app-release.apk "Freedom-${VER}.apk"
+          else
+            cp app/build/outputs/apk/release/app-release.apk "Freedom-v1.0.0.apk"
+          fi
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Freedom-APK
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/app-release.apk
+          path: Freedom-*.apk
+      - name: Publish GitHub Release APK
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Freedom ${{ github.ref_name }} (Free & Open Source APK)"
+          files: Freedom-*.apk
+          generate_release_notes: true
