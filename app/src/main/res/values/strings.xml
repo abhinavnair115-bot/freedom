@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Freedom</string>
+    <string name="accessibility_service_label">Freedom Focus Guard</string>
+    <string name="accessibility_service_description">100% on-device distraction blocking for apps, Shorts/Reels feeds, and optional browser websites during focus sessions. Automatically yields and never reads UPI or banking apps (Paytm, GPay, PhonePe, BHIM, bank apps). No data ever leaves your phone.</string>
+</resources>
